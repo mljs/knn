@@ -6,7 +6,7 @@
   "module": "src/index.js",
   "files": [
     "lib",
-    "src"
+    "src/*.js"
   ],
   "scripts": {
     "compile": "rollup -c",
