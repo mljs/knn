@@ -26,8 +26,7 @@ export default class KDTree {
     // If points is not an array, assume we're loading a pre-built tree
     if (!Array.isArray(points)) {
       this.dimensions = points.dimensions;
-      this.root = points;
-      restoreParent(this.root);
+      this.root = copyTree(points, true);
     } else {
       this.dimensions = new Array(points[0].length);
       for (let i = 0; i < this.dimensions.length; i++) {
@@ -41,7 +40,7 @@ export default class KDTree {
   // Convert to a JSON serializable structure; this just requires removing
   // the `parent` property
   toJSON() {
-    const result = toJSONImpl(this.root, true);
+    const result = copyTree(this.root, false);
     result.dimensions = this.dimensions;
     return result;
   }
@@ -136,10 +135,12 @@ export default class KDTree {
   }
 }
 
-function toJSONImpl(src) {
-  const dest = new Node(src.obj, src.dimension, null);
-  if (src.left) dest.left = toJSONImpl(src.left);
-  if (src.right) dest.right = toJSONImpl(src.right);
+// Only the live tree needs parent links. Keep the saved nodes acyclic.
+function copyTree(src, linkParents, parent = null) {
+  const dest = new Node(src.obj, src.dimension, parent);
+  const childParent = linkParents ? dest : null;
+  if (src.left) dest.left = copyTree(src.left, linkParents, childParent);
+  if (src.right) dest.right = copyTree(src.right, linkParents, childParent);
   return dest;
 }
 
@@ -161,18 +162,6 @@ function buildTree(points, depth, parent, dimensions) {
   node.right = buildTree(points.slice(median + 1), depth + 1, node, dimensions);
 
   return node;
-}
-
-function restoreParent(root) {
-  if (root.left) {
-    root.left.parent = root;
-    restoreParent(root.left);
-  }
-
-  if (root.right) {
-    root.right.parent = root;
-    restoreParent(root.right);
-  }
 }
 
 // Binary heap implementation from:
