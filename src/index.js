@@ -69,7 +69,7 @@ export default class KNN {
   toJSON() {
     return {
       name: 'KNN',
-      kdTree: this.kdTree,
+      kdTree: this.kdTree.toJSON(),
       k: this.k,
       classes: Array.from(this.classes),
       isEuclidean: this.isEuclidean,
