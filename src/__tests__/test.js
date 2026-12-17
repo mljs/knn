@@ -52,6 +52,21 @@ describe('knn', () => {
     expect(knn.predict([1.81, 1.81, 1.81])).toBe(1);
   });
 
+  it('loads the direct result of toJSON without a stringify step', () => {
+    const model = knn.toJSON();
+    const loaded = KNN.load(model);
+    expect(loaded.predict(cases)).toStrictEqual(knn.predict(cases));
+    expect(JSON.stringify(loaded)).toBe(JSON.stringify(knn));
+  });
+
+  it('keeps a parsed model serializable across repeated loads', () => {
+    const json = JSON.stringify(knn);
+    const model = JSON.parse(json);
+    KNN.load(model);
+    expect(JSON.stringify(model)).toBe(json);
+    expect(KNN.load(model).predict(cases)).toStrictEqual(knn.predict(cases));
+  });
+
   it('load errors', () => {
     expect(() => KNN.load({})).toThrow('invalid model: undefined');
     expect(() => KNN.load({ name: 'KNN', isEuclidean: true }, () => 1)).toThrow(
