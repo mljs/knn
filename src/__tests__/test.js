@@ -29,6 +29,16 @@ describe('knn', () => {
     expect(knn.predict([1.81, 1.81, 1.81])).toBe(1);
   });
 
+  it('counts numeric and string labels as distinct classes', () => {
+    const classifier = new KNN([[0], [1], [2]], [1, '1', 1], { k: 3 });
+    expect(classifier.predict([0])).toBe(1);
+  });
+
+  it('counts labels that match inherited object properties', () => {
+    const classifier = new KNN([[0]], ['__proto__'], { k: 1 });
+    expect(classifier.predict([0])).toBe('__proto__');
+  });
+
   it('type error', () => {
     const throwMessage = 'dataset to predict must be an array or a matrix';
     expect(() => knn.predict()).toThrow(throwMessage);

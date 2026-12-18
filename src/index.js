@@ -102,18 +102,15 @@ export default class KNN {
 
 function getSinglePrediction(knn, currentCase) {
   let nearestPoints = knn.kdTree.nearest(currentCase, knn.k);
-  let pointsPerClass = {};
+  const pointsPerClass = new Map();
   let predictedClass = -1;
   let maxPoints = -1;
   let lastElement = nearestPoints[0][0].length - 1;
 
-  for (let element of knn.classes) {
-    pointsPerClass[element] = 0;
-  }
-
   for (let i = 0; i < nearestPoints.length; ++i) {
     let currentClass = nearestPoints[i][0][lastElement];
-    let currentPoints = ++pointsPerClass[currentClass];
+    const currentPoints = (pointsPerClass.get(currentClass) || 0) + 1;
+    pointsPerClass.set(currentClass, currentPoints);
     if (currentPoints > maxPoints) {
       predictedClass = currentClass;
       maxPoints = currentPoints;
