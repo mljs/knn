@@ -125,3 +125,12 @@ describe('knn', () => {
     expect(ans).toStrictEqual([0]);
   });
 });
+
+test('counts numeric and string labels separately', () => {
+  const model = new KNN(
+    [[1], [2], [3], [4], [5], [6], [7]],
+    [1, '1', 1, '1', 'other', 'other', 'other'],
+    { k: 7 },
+  );
+  expect(model.predict([0])).toBe('other');
+});
